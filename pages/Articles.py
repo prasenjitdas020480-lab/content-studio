@@ -53,10 +53,6 @@ import os
 
 api_key = st.secrets.get("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY"))
 
-st.write("API Key Loaded:", bool(api_key))
-if api_key:
-    st.write("Starts with:", api_key[:7])
-
 if not api_key:
     st.error("OpenAI API key is missing from the .env file.")
     st.stop()
