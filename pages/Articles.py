@@ -3,7 +3,7 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 from openai import OpenAI
-from services.wordpress import publish_draft, upload_media
+from services.wordpress import publish_draft
 
 load_dotenv()
 load_dotenv()
@@ -237,14 +237,6 @@ if st.button("🚀 Publish to WordPress Draft", use_container_width=True):
         article_body,
         height=300
     )
-    featured_media = None
-
-    if uploaded_image:
-        ok, media = upload_media(uploaded_image)
-        if ok:
-            featured_media = media["id"]
-        else:
-            st.error(f"Image upload failed: {media}")
 
     success, result = publish_draft(
         title=article_title,
@@ -259,8 +251,7 @@ if st.button("🚀 Publish to WordPress Draft", use_container_width=True):
             "URL SLUG",
             "SHORT CARD DESCRIPTION"
         ),
-        featured_media=featured_media,
-    )
+           )
     if success:
         st.success("✅ Draft published to WordPress successfully!")
 
