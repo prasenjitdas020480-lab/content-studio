@@ -45,17 +45,16 @@ def upload_media(uploaded_file):
     headers = {
         "Content-Disposition": f'attachment; filename="{uploaded_file.name}"',
         "Content-Type": uploaded_file.type,
-    }
+}
+response = requests.post(
+    endpoint,
+    headers=headers,
+    data=uploaded_file.getvalue(),
+    auth=(username, app_password),
+    timeout=60,
+)
 
-    response = requests.post(
-        endpoint,
-        headers=headers,
-        data=uploaded_file.getvalue(),
-        auth=(username, app_password),
-        timeout=60,
-    )
+if response.status_code in [200, 201]:
+    return True, response.json()
 
-    if response.status_code in [200, 201]:
-        return True, response.json()
-
-    return False, response.text
+return False, response.text
