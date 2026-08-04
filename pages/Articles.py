@@ -3,7 +3,7 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 from openai import OpenAI
-from services.wordpress import publish_draft
+from services.wordpress import publish_draft, upload_media
 
 load_dotenv()
 load_dotenv()
@@ -48,8 +48,14 @@ st.set_page_config(
 
 st.title("📝 AI Article Generator")
 st.caption("Generate a complete article package for the NordSparkAI Knowledge Hub.")
+import streamlit as st
+import os
 
-api_key = os.getenv("OPENAI_API_KEY")
+api_key = st.secrets.get("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY"))
+
+st.write("API Key Loaded:", bool(api_key))
+if api_key:
+    st.write("Starts with:", api_key[:7])
 
 if not api_key:
     st.error("OpenAI API key is missing from the .env file.")
@@ -106,12 +112,21 @@ additional_notes = st.text_area(
     placeholder="Include practical examples, benefits, limitations and five FAQs.",
     height=140,
 )
-
+uploaded_image = st.file_uploader(
+    "Upload featured image",
+    type=["png", "jpg", "jpeg", "webp"],
+)
 if st.button(
     "🚀 Generate Article",
     type="primary",
     use_container_width=True,
 ):
+    if uploaded_image:
+        st.image(
+            uploaded_image,
+            caption="Featured Image",
+            use_container_width=True,
+        )
     if not topic.strip():
         st.error("Please enter an article topic.")
     else:
@@ -222,6 +237,15 @@ if st.button("🚀 Publish to WordPress Draft", use_container_width=True):
         article_body,
         height=300
     )
+    featured_media = None
+
+    if uploaded_image:
+        ok, media = upload_media(uploaded_image)
+        if ok:
+            featured_media = media["id"]
+        else:
+            st.error(f"Image upload failed: {media}")
+
     success, result = publish_draft(
         title=article_title,
         content=article_body,
@@ -235,9 +259,8 @@ if st.button("🚀 Publish to WordPress Draft", use_container_width=True):
             "URL SLUG",
             "SHORT CARD DESCRIPTION"
         ),
+        featured_media=featured_media,
     )
- 
-
     if success:
         st.success("✅ Draft published to WordPress successfully!")
 
